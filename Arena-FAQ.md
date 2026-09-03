@@ -55,4 +55,4 @@ Because the board answers *how many tries did it take*, and a pass never turns b
 
 ## "The workflow did not reply."
 
-Check the thread title starts `[arena · ` or `[submit · `; the workflow only listens there. If it does and nothing came back in ~2 minutes, the [Actions tab](https://github.com/akash-coded/nanorag/actions/workflows/discussion-lab.yml) shows the run — a timeout means something in your solution never returned.
+Check the thread title starts with an `[arena · Cnn]` or `[submit · Lnn]` prefix; the workflow only listens there. If it does and nothing came back in ~2 minutes, the [Actions tab](https://github.com/akash-coded/nanorag/actions/workflows/discussion-lab.yml) shows the run — a timeout means something in your solution never returned.
