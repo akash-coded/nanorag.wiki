@@ -176,3 +176,28 @@ pieces.
 
 **Why it hid:** the guard checked `rate_limit`, saw 5000, proceeded, and got refused — three
 times in one session — before anyone read the headers.
+
+## `needs ~N GraphQL points; 0 remain` from a `pulse` or tracker run in CI
+
+**Where:** the scheduled `pulse.yml` refresh, the tracker step at the end of `labs.yml` and
+`discussion-lab.yml`, `assign.py` — anything that writes a Projects board from a workflow.
+
+**Cause:** `PROJECT_TOKEN` is a personal access token, and a PAT authenticates as *you*. The
+primary GraphQL limit is 5,000 points per hour **per user**, not per token. Every PAT you own,
+every CI step that carries one, and every terminal you are logged into drain a single pool. Only
+the built-in `GITHUB_TOKEN` gets its own allowance, and that token cannot write user-owned boards,
+which is why the tracker steps carry the PAT at all. So a red `pulse` run at the same minute your
+own `gh` commands are refused is one budget seen from two places — see the entry above for how to
+read the real gauge.
+
+**What spends it, roughly:** one learner assignment or one tracked submission is an item plus its
+field edits, about 8 points. A pulse refresh lists every open thread and costs about 600. The
+lifecycle seed is about 220 mutations. A discussion-map regeneration is two large queries priced
+by nodes returned. A session of twenty learners is therefore comfortable on its own; it is the
+bulk jobs landing in the same hour that empty the pool.
+
+**Fix:** run seeds, map regenerations and other bulk jobs *outside* session hours, and let the
+guards work. Every board script reads the remaining budget from the response headers
+(`boards.graphql_budget()`) before it starts and refuses cleanly with the reset time rather than
+dying halfway through an update. A red `pulse` run carrying this message is the guard doing its
+job, not a broken workflow — the next cron tick, every six hours, picks it up.
